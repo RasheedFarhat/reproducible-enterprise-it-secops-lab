@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="176" viewBox="0 0 1200 176" role="img" aria-labelledby="title desc">
-  <title id="title">IT SecOps Lab technology stack</title>
+  <title id="title">Control Plane technology stack</title>
   <desc id="desc">Eight labeled technology tiles for Python, Docker Compose, PostgreSQL, Keycloak, Wazuh, Grype, Syft, and GitHub Actions.</desc>
   <rect width="1200" height="176" rx="22" fill="#0b1220"/>
   <g font-family="Arial, Helvetica, sans-serif">

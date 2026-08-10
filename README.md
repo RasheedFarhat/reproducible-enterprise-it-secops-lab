@@ -1,11 +1,11 @@
-<h1 align="center">IT SecOps Lab</h1>
+<h1 align="center">Control Plane</h1>
 
 <p align="center">
   <strong>Trace every change. Prove every action.</strong>
 </p>
 
 <p align="center">
-  A reproducible, approval-gated IT and security operations lab for the messy middle between identity, endpoints, alerts, remediation, and audit evidence.
+  A reproducible, approval-gated IT and security operations environment for the messy middle between identity, endpoints, alerts, remediation, and audit evidence.
 </p>
 
 <p align="center">
@@ -268,7 +268,7 @@ See [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) for the current bounded validat
 
 ## Enterprise concept mapping
 
-| Lab implementation | Enterprise concept demonstrated |
+| Control Plane implementation | Enterprise concept demonstrated |
 | --- | --- |
 | Keycloak | Identity provider, OIDC, RBAC, MFA, and group-based access |
 | Native ITSM service | ITSM-style requests, incidents, SLAs, approvals, changes, and knowledge base |
