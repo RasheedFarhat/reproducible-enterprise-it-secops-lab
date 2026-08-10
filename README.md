@@ -103,7 +103,7 @@ make verify-live PROFILE=security
 
 Only one Docker profile should be active on a constrained machine. The offline suite does not require Docker, Wazuh, internet access, or a running identity provider.
 
-For the complete walkthrough, see <code>docs/DEMO.md</code>.
+For the complete walkthrough, see [docs/DEMO.md](docs/DEMO.md).
 
 ## Operational chain
 
@@ -144,7 +144,7 @@ flowchart LR
 
 The control plane owns normalized workflow state. Keycloak, Wazuh, endpoint telemetry, and scanners act as source-system adapters. PostgreSQL stores the canonical lab records, including correlation IDs, external identifiers, policy decisions, tickets, changes, approvals, audit events, and evidence verification state.
 
-The default <code>core</code> profile is intentionally small. <code>security</code>, <code>scanner</code>, and <code>sigma-qa</code> are optional profiles that can be started one at a time. See <code>docs/architecture.md</code> for service boundaries and runtime profiles.
+The default <code>core</code> profile is intentionally small. <code>security</code>, <code>scanner</code>, and <code>sigma-qa</code> are optional profiles that can be started one at a time. See [docs/architecture.md](docs/architecture.md) for service boundaries and runtime profiles.
 
 ## Tools and why they are here
 
@@ -226,19 +226,19 @@ The report is designed to answer:
 | Is closure supported? | Freshness status, content hash, producer, capture time, and verification decision |
 | Were bad attempts recorded? | Denied policy decisions, duplicate replays, and rejected evidence |
 
-See <code>docs/MEASUREMENTS.md</code> for the current bounded validation record. Those results describe this synthetic corpus and are not production accuracy, compliance, or performance claims.
+See [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) for the current bounded validation record. Those results describe this synthetic corpus and are not production accuracy, compliance, or performance claims.
 
 ## Guides by reader
 
 | If you want to... | Start here |
 | --- | --- |
-| Run the project quickly | <code>docs/DEMO.md</code> and the Quick Start above |
-| Understand the system | <code>docs/architecture.md</code>, <code>docs/DATA-MODEL.md</code>, and <code>docs/THREAT_MODEL.md</code> |
-| Operate a scenario | <code>docs/RUNBOOKS.md</code> |
-| Review Sigma migration quality | <code>docs/SIGMA-QA.md</code> |
-| Validate release integrity | <code>docs/RELEASE.md</code> and <code>docs/VERSIONS.md</code> |
-| Understand limitations | <code>docs/LIMITATIONS.md</code>, <code>SECURITY.md</code>, and <code>THIRD_PARTY_NOTICES.md</code> |
-| Inspect the implementation | <code>lab/</code>, <code>tests/</code>, <code>policies/</code>, and <code>compose.yaml</code> |
+| Run the project quickly | [docs/DEMO.md](docs/DEMO.md) and the Quick Start above |
+| Understand the system | [docs/architecture.md](docs/architecture.md), [docs/DATA-MODEL.md](docs/DATA-MODEL.md), and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) |
+| Operate a scenario | [docs/RUNBOOKS.md](docs/RUNBOOKS.md) |
+| Review Sigma migration quality | [docs/SIGMA-QA.md](docs/SIGMA-QA.md) |
+| Validate release integrity | [docs/RELEASE.md](docs/RELEASE.md) and [docs/VERSIONS.md](docs/VERSIONS.md) |
+| Understand limitations | [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| Inspect the implementation | [lab/](lab/), [tests/](tests/), [policies/](policies/), and [compose.yaml](compose.yaml) |
 
 ## Enterprise concept mapping
 
@@ -257,7 +257,7 @@ The project does not claim ServiceNow, Okta, Intune, Active Directory, Microsoft
 
 ## Boundaries and limitations
 
-Read <code>docs/LIMITATIONS.md</code> before interpreting results.
+Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before interpreting results.
 
 - All users, devices, endpoint states, security events, and vulnerabilities are synthetic.
 - The endpoint agent is a lab simulator, not a production EDR or MDM agent.
@@ -272,4 +272,4 @@ Read <code>docs/LIMITATIONS.md</code> before interpreting results.
 
 ## License and security
 
-The application code and original lab fixtures are available under the MIT License. Security concerns should follow <code>SECURITY.md</code>. This repository is intended for local, synthetic experimentation and public portfolio review.
+The application code and original lab fixtures are available under the [MIT License](LICENSE). Security concerns should follow [SECURITY.md](SECURITY.md). This repository is intended for local, synthetic experimentation and public portfolio review.
