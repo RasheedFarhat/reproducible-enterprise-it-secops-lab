@@ -6,7 +6,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY pyproject.toml ./
 COPY lab ./lab
-COPY rules ./rules
 COPY policies ./policies
 
 RUN pip install --no-cache-dir .[postgres] && python -m compileall -q lab
