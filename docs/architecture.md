@@ -14,7 +14,6 @@ approvals, actions, and evidence.
 | `core` | PostgreSQL, Keycloak, control plane, event worker | Identity and IT operations workflows |
 | `security` | PostgreSQL, control plane, Wazuh services, alert bridge | Live security alert path |
 | `scanner` | PostgreSQL, control plane, Grype | Vulnerability workflow |
-| `sigma-qa` | PostgreSQL, control plane, Wazuh services | Migration/parity experiments |
 
 Only one profile should be active on a constrained laptop. The offline suite does not
 need any profile running.
@@ -26,7 +25,6 @@ need any profile running.
 - `db.py` is the persistence boundary.
 - `evidence.py` is the freshness and integrity boundary.
 - `api.py` is the local HTTP boundary.
-- `sigma.py` is the compatibility measurement boundary.
 - `worker.py` is the retryable outbox processing boundary.
 - `report.py` is the evidence-pack and release-artifact boundary.
 

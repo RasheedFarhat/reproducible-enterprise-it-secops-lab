@@ -67,7 +67,6 @@ For a reviewer, the repository demonstrates:
 | Joiner, mover, leaver | Lifecycle request | MFA, role mapping, entitlement changes, offboarding completeness | Identity, device, ticket, audit, and closure records |
 | Suspicious endpoint | Wazuh event | Alert enrichment, independent approval, simulated containment | Alert, ticket, change, approval, action, and post-action evidence |
 | Vulnerability remediation | Grype finding | Affected asset ownership, remediation change, fresh rescan | SBOM metadata, scanner version, finding, patch, rescan, and closure evidence |
-| Sigma migration QA | Seeded event corpus | Compatibility measurement and manual-review boundaries | Compile results, parity results, replay metrics, and migration report |
 
 ## Quick start
 
@@ -144,7 +143,7 @@ flowchart LR
 
 The control plane owns normalized workflow state. Keycloak, Wazuh, endpoint telemetry, and scanners act as source-system adapters. PostgreSQL stores the canonical lab records, including correlation IDs, external identifiers, policy decisions, tickets, changes, approvals, audit events, and evidence verification state.
 
-The default <code>core</code> profile is intentionally small. <code>security</code>, <code>scanner</code>, and <code>sigma-qa</code> are optional profiles that can be started one at a time. See [docs/architecture.md](docs/architecture.md) for service boundaries and runtime profiles.
+The default <code>core</code> profile is intentionally small. <code>security</code> and <code>scanner</code> are optional profiles that can be started one at a time. See [docs/architecture.md](docs/architecture.md) for service boundaries and runtime profiles.
 
 ## Tools and why they are here
 
@@ -152,7 +151,7 @@ The default <code>core</code> profile is intentionally small. <code>security</co
 | --- | --- | --- | --- |
 | Python | Control plane, CLI, API, adapters, tests | Small, readable, easy to run on a constrained machine | Workflow logic, policy enforcement, evidence generation, and deterministic verification |
 | PostgreSQL | Canonical state, event ledger, outbox, audit records | Relational constraints make idempotency and traceability explicit | Source event uniqueness, ticket fingerprints, evidence metadata, and durable state |
-| Docker Compose | Local service profiles | Reproducible service boundaries without requiring a large platform | Core, security, scanner, Sigma-QA, and full runtime profiles |
+| Docker Compose | Local service profiles | Reproducible service boundaries without requiring a large platform | Core, security, scanner, and full runtime profiles |
 | Keycloak | OIDC, groups, roles, and TOTP MFA | Concrete identity-provider behavior with an importable realm | Role transitions, MFA requirements, service accounts, and authorization checks |
 | Native ITSM workflow | Tickets, priorities, SLAs, approvals, changes, and knowledge entries | Keeps the default stack lightweight and PostgreSQL-backed | ITSM concepts without claiming experience with products not used here |
 | Endpoint agent | Inventory, heartbeat, patch state, and simulated isolation | Provides endpoint posture without Fleet or a production agent | Device ownership, patch evidence, baselines, and allowlisted containment state |
@@ -195,10 +194,38 @@ The verification suite covers:
 - Stale evidence rejection.
 - Vulnerability closure only after a fresh rescan.
 - Benign baseline measurement.
-- Sigma compatibility parity and replay metrics.
 - Event dispatch, outbox completion, audit-chain verification, and tamper rejection.
 - Access review and break-glass approval workflows.
 - Configuration drift detection.
+
+Two implementations enforce one authorization contract. `lab/policy.py` is the default runtime
+evaluator so the offline gate needs no external binary; `policies/authorization.rego` is the same
+contract in Rego. `tests/test_policy_parity.py` evaluates a 2,092-case matrix through both and
+fails on any disagreement, and CI re-runs the whole suite with `LAB_POLICY_ENGINE=opa` so Rego is
+an enforcement path rather than documentation:
+
+~~~bash
+make policy-test                      # opa check + opa test
+LAB_POLICY_ENGINE=opa make test       # every decision routed through Rego
+~~~
+
+Three scenarios cannot produce a rate. `make corpus` generates a seeded synthetic corpus of
+hundreds of events, pushes it through the real ingest and authorization paths, and reports what
+actually happened, including duplicate rejection, dead-letter, benign-routing, and denial-by-reason
+counts:
+
+~~~bash
+make corpus                           # JSON
+make corpus MARKDOWN=1                # the docs/MEASUREMENTS.md table
+make corpus COUNT=2000 SEED=7         # any size, deterministic per seed
+~~~
+
+The suite runs on SQLite by default and against PostgreSQL when `LAB_TEST_DATABASE_URL` is set,
+which is what the `postgres` CI job does, so the portability claim is tested rather than asserted:
+
+~~~bash
+LAB_TEST_DATABASE_URL=postgresql://lab:lab@127.0.0.1:5432/lab make test
+~~~
 
 <code>make evidence</code> writes a machine-readable pack under <code>artifacts/evidence/&lt;timestamp&gt;/</code>:
 
@@ -235,7 +262,6 @@ See [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) for the current bounded validat
 | Run the project quickly | [docs/DEMO.md](docs/DEMO.md) and the Quick Start above |
 | Understand the system | [docs/architecture.md](docs/architecture.md), [docs/DATA-MODEL.md](docs/DATA-MODEL.md), and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) |
 | Operate a scenario | [docs/RUNBOOKS.md](docs/RUNBOOKS.md) |
-| Review Sigma migration quality | [docs/SIGMA-QA.md](docs/SIGMA-QA.md) |
 | Validate release integrity | [docs/RELEASE.md](docs/RELEASE.md) and [docs/VERSIONS.md](docs/VERSIONS.md) |
 | Understand limitations | [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [SECURITY.md](SECURITY.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 | Inspect the implementation | [lab/](lab/), [tests/](tests/), [policies/](policies/), and [compose.yaml](compose.yaml) |
@@ -264,7 +290,6 @@ Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before interpreting results.
 - The native ITSM workflow is intentionally smaller than ServiceNow, GLPI, or Zammad.
 - Wazuh is resource-heavy and optional on constrained hosts.
 - Containment changes a simulated device state and never modifies a real host or network.
-- Offline Sigma parity is a semantic harness, not proof that every Wazuh release behaves identically in live deployment.
 - False-positive measurements describe only the committed synthetic corpus.
 - Evidence hashes prove artifact integrity, not truth of the underlying event.
 - Development credentials must never be reused outside this lab.

@@ -10,7 +10,6 @@ can inspect the reproducibility boundary.
 | PostgreSQL | 16 Alpine | Canonical state |
 | Keycloak | 26.7.0 | OIDC, RBAC, MFA, lifecycle adapter |
 | Wazuh stable profile | 4.14.6 baseline | Live security profile baseline |
-| Wazuh Sigma QA | 5.0.0-beta family | Experimental native Sigma comparison |
 | Grype | 0.112.0 scanner profile | Vulnerability findings |
 
 The Wazuh profile requires its own certificate and configuration bootstrap before it

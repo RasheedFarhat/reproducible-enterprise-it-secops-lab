@@ -24,6 +24,4 @@ Keycloak realm export are local demonstration credentials and must never be reus
 - Synthetic benign baselines cannot establish field false-positive performance.
 - Database administrators can bypass application-level append-only rules.
 - Wazuh live startup may require more resources than the local machine can provide.
-- The Sigma harness measures normalized parity; live engine parity belongs to the
-  separately labeled Sigma-QA profile.
 

@@ -19,8 +19,8 @@ def assert_true(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def run_all() -> int:
-    db = Database("sqlite:///:memory:")
+def run_all(db: Database | None = None) -> int:
+    db = db or Database("sqlite:///:memory:")
     lab = LabService(db)
     lab.seed()
     jml = lab.run_joiner_mover_leaver()

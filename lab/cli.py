@@ -11,7 +11,6 @@ from pathlib import Path
 from .db import Database
 from .drift import check
 from .report import write_evidence_pack
-from .sigma import run_qa
 from .workflows import LabService
 
 
@@ -29,7 +28,6 @@ def parser() -> argparse.ArgumentParser:
     scenario.add_argument("name", choices=["joiner-mover-leaver", "suspicious-endpoint", "vulnerability"])
     sub.add_parser("verify")
     sub.add_parser("evidence")
-    sub.add_parser("sigma-qa")
     sub.add_parser("worker")
     sub.add_parser("audit-verify")
     sub.add_parser("metrics")
@@ -43,7 +41,11 @@ def parser() -> argparse.ArgumentParser:
     break_glass.add_argument("action", choices=["request", "approve"])
     break_glass.add_argument("value")
     drift = sub.add_parser("drift-check")
-    drift.add_argument("--paths", nargs="*", default=["compose.yaml", "Makefile", "pyproject.toml", "rules"])
+    drift.add_argument("--paths", nargs="*", default=["compose.yaml", "Makefile", "pyproject.toml", "policies"])
+    corpus = sub.add_parser("corpus", help="run a seeded synthetic corpus and report measured rates")
+    corpus.add_argument("--count", type=int, default=600)
+    corpus.add_argument("--seed", type=int, default=20260810)
+    corpus.add_argument("--markdown", action="store_true", help="emit the docs/MEASUREMENTS.md table")
     serve = sub.add_parser("serve")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8080)
@@ -52,10 +54,6 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    if args.command == "sigma-qa":
-        result = run_qa()
-        print(json.dumps(result, indent=2, sort_keys=True))
-        return 0 if not result["failures"] and result["parity"] == result["compiled"] else 1
     if args.command == "serve":
         from .api import serve
         serve(args.host, args.port, args.database)
@@ -117,6 +115,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "verify":
         from .verify import run_all
         return run_all()
+    if args.command == "corpus":
+        from .corpus import run as run_corpus, as_markdown
+        # A measurement run must not touch operational state, so it always uses
+        # its own throwaway database rather than --database.
+        result = run_corpus(count=args.count, seed=args.seed)
+        print(as_markdown(result) if args.markdown else json.dumps(result, indent=2, sort_keys=True))
+        return 0
     return 1
 
 

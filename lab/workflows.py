@@ -80,8 +80,10 @@ class LabService:
         )
         if not decision.allow:
             self.audit(actor, action, "denied", target_type=target_type, target_id=target_id,
-                       correlation_id=correlation_id, details={"policy_version": decision.policy_version, "reasons": decision.reasons})
-            raise AuthorizationError(f"policy denied {action}: {', '.join(decision.reasons)}")
+                       correlation_id=correlation_id,
+                       details={"policy_version": decision.policy_version, "reasons": decision.reasons,
+                                "denials": decision.denials})
+            raise AuthorizationError(f"policy denied {action}: {', '.join(decision.denials)}")
         return decision
 
     def seed(self) -> dict[str, int]:
@@ -352,6 +354,30 @@ class LabService:
                    correlation_id=correlation_id, details={"fingerprint": fingerprint})
         return ticket_id, True
 
+    def close_ticket(self, ticket_id: str, actor: Actor, *, evidence_id: str | None = None,
+                     closed_reason: str | None = None, correlation_id: str = "system") -> None:
+        """Close a ticket through the close_case policy gate.
+
+        A ticket cannot be closed on assertion alone.  The gate reads the
+        current status of the cited evidence row, so a closure attempt backed by
+        evidence that is still ``review_required`` or whose content hash no
+        longer matches is denied and recorded as a denial.
+        """
+        evidence_status = "missing"
+        if evidence_id:
+            row = self.db.query_one("SELECT status FROM evidence WHERE id = ?", (evidence_id,))
+            if row:
+                evidence_status = row["status"]
+        self.policy_check("close_case", actor,
+                          target={"evidence_status": evidence_status, "evidence_id": evidence_id},
+                          target_type="ticket", target_id=ticket_id, correlation_id=correlation_id)
+        self.db.execute("UPDATE tickets SET status = 'closed', closed_reason = ?, updated_at = ? WHERE id = ?",
+                        (closed_reason, utc_now(), ticket_id))
+        self.audit(actor, "ticket_close", "success", target_type="ticket", target_id=ticket_id,
+                   correlation_id=correlation_id,
+                   details={"evidence_id": evidence_id, "evidence_status": evidence_status,
+                            "closed_reason": closed_reason})
+
     def assign_roles(self, target_user_id: str, roles: list[str], actor: Actor) -> None:
         self.policy_check("assign_role", actor, target={"roles": roles}, target_type="user", target_id=target_user_id)
         self.db.execute("UPDATE users SET roles = ?, updated_at = ? WHERE id = ?", (json_text(sorted(set(roles))), utc_now(), target_user_id))
@@ -493,7 +519,8 @@ class LabService:
         self.db.execute("UPDATE users SET status = 'disabled', updated_at = ? WHERE id = ?", (utc_now(), new_user_id))
         self.db.execute("UPDATE devices SET status = 'quarantined', updated_at = ? WHERE id = ?", (utc_now(), device_id))
         verify(self.db, evidence_id, verifier=approver.username)
-        self.db.execute("UPDATE tickets SET status = 'closed', updated_at = ? WHERE id = ?", (utc_now(), ticket_id))
+        self.close_ticket(ticket_id, manager, evidence_id=evidence_id,
+                          closed_reason="verified lifecycle closure evidence", correlation_id=correlation)
         self.audit(manager, "jml_complete", "success", target_type="ticket", target_id=ticket_id,
                    correlation_id=correlation, details={"change_id": change_id, "evidence_id": evidence_id, "snapshot_id": snapshot_id})
         return {"scenario": "joiner-mover-leaver", "ticket_id": ticket_id, "change_id": change_id, "evidence_id": evidence_id, "snapshot_id": snapshot_id, "final_user_status": "disabled"}
@@ -546,8 +573,13 @@ class LabService:
         self.approve_change(change_id, approver, "approved after analyst triage")
         action_id = self.execute_containment(change_id, analyst)
         self.db.execute("UPDATE alerts SET disposition = 'contained' WHERE id = ?", (alert_id,))
+        containment_evidence = self.db.query_one(
+            "SELECT id FROM evidence WHERE subject_type = 'change' AND subject_id = ? AND kind = 'containment-output' ORDER BY created_at DESC",
+            (change_id,))
         if ticket_id:
-            self.db.execute("UPDATE tickets SET status = 'closed', closed_reason = 'verified containment evidence', updated_at = ? WHERE id = ?", (utc_now(), ticket_id))
+            self.close_ticket(ticket_id, analyst,
+                              evidence_id=containment_evidence["id"] if containment_evidence else None,
+                              closed_reason="verified containment evidence", correlation_id=correlation)
         self.audit(analyst, "incident_close", "success", target_type="ticket", target_id=ticket_id,
                    correlation_id=correlation, details={"alert_id": alert_id, "action_id": action_id})
         return {"scenario": "suspicious-endpoint", "alert_id": alert_id, "ticket_id": ticket_id,
@@ -611,7 +643,8 @@ class LabService:
                               content={"before_scan": scan_id, "after_scan": rescan_id, "findings_after": 0, "sbom_sha256": sbom_hash},
                               producer="grype", source_version="0.112.0-compatible-fixture", correlation_id=correlation)
         verify(self.db, evidence_id, verifier=approver.username)
-        self.db.execute("UPDATE tickets SET status = 'closed', updated_at = ? WHERE id = ?", (utc_now(), ticket_id))
+        self.close_ticket(ticket_id, analyst, evidence_id=evidence_id,
+                          closed_reason="verified rescan evidence", correlation_id=correlation)
         return {"scenario": "vulnerability", "vulnerability_id": vuln_id, "ticket_id": ticket_id,
                 "change_id": change_id, "before_scan": scan_id, "after_scan": rescan_id, "evidence_id": evidence_id}
 

@@ -5,8 +5,6 @@
 - The native ITSM service is intentionally smaller than ServiceNow, GLPI, or Zammad.
 - The security profile is resource-heavy and may be slow or unavailable on an 8 GB host.
 - The containment adapter does not modify real networks or hosts.
-- Offline Sigma parity is a semantic harness, not proof that every Wazuh release behaves
-  identically in a live deployment.
 - False-positive measurements describe only the committed synthetic corpus.
 - Evidence hashes prove integrity of the captured artifact, not truth of the underlying
   event.
