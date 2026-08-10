@@ -1,0 +1,38 @@
+[
+  {
+    "rule_id": "11111111-1111-4111-8111-111111111111",
+    "label": "metadata access through curl",
+    "expected_match": true,
+    "event": {"process": {"name": "curl", "command_line": "curl http://169.254.169.254/latest/meta-data"}}
+  },
+  {
+    "rule_id": "11111111-1111-4111-8111-111111111111",
+    "label": "benign curl",
+    "expected_match": false,
+    "event": {"process": {"name": "curl", "command_line": "curl https://meridian.test/health"}}
+  },
+  {
+    "rule_id": "22222222-2222-4222-8222-222222222222",
+    "label": "administrator enters privileged group",
+    "expected_match": true,
+    "event": {"event": {"action": "add-to-privileged-group"}, "user": {"name": "Administrator"}}
+  },
+  {
+    "rule_id": "22222222-2222-4222-8222-222222222222",
+    "label": "ordinary group change",
+    "expected_match": false,
+    "event": {"event": {"action": "add-to-group"}, "user": {"name": "alice"}}
+  },
+  {
+    "rule_id": "33333333-3333-4333-8333-333333333333",
+    "label": "netcat execution",
+    "expected_match": true,
+    "event": {"process": {"name": "ncat", "command_line": "ncat 10.0.0.1"}}
+  },
+  {
+    "rule_id": "33333333-3333-4333-8333-333333333333",
+    "label": "benign process",
+    "expected_match": false,
+    "event": {"process": {"name": "python", "command_line": "python -m http.server"}}
+  }
+]

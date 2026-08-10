@@ -11,7 +11,7 @@ approvals, actions, and evidence.
 
 | Profile | Services | Purpose |
 | --- | --- | --- |
-| `core` | PostgreSQL, Keycloak, control plane | Identity and IT operations workflows |
+| `core` | PostgreSQL, Keycloak, control plane, event worker | Identity and IT operations workflows |
 | `security` | PostgreSQL, control plane, Wazuh services, alert bridge | Live security alert path |
 | `scanner` | PostgreSQL, control plane, Grype | Vulnerability workflow |
 | `sigma-qa` | PostgreSQL, control plane, Wazuh services | Migration/parity experiments |
@@ -27,11 +27,15 @@ need any profile running.
 - `evidence.py` is the freshness and integrity boundary.
 - `api.py` is the local HTTP boundary.
 - `sigma.py` is the compatibility measurement boundary.
+- `worker.py` is the retryable outbox processing boundary.
+- `report.py` is the evidence-pack and release-artifact boundary.
 
 The API is intentionally small. The CLI is the canonical deterministic demonstration
 surface; the API makes the same operations inspectable over HTTP.
 
-The default Compose control-plane runner uses deterministic actor headers for scripted
-scenario execution while the lifecycle adapter provisions and disables users through
-Keycloak's Admin API. The API also contains an optional JWT/JWKS verification path via
-`LAB_AUTH_MODE=keycloak` for interactive OIDC demonstrations.
+The offline CLI uses deterministic actors so tests remain reproducible. The default
+Compose API uses Keycloak OIDC bearer validation; set `LAB_AUTH_MODE=deterministic` only
+for a deliberately local demonstration. The lifecycle adapter provisions, role-maps,
+groups, disables, logs out, and requires TOTP for users through Keycloak's Admin API.
+The event worker consumes the same outbox used by the API and alert bridge, so source
+events can be replayed without creating duplicate effects.

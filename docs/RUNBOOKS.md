@@ -11,6 +11,9 @@ make seed
 Open the control-plane health endpoint at `http://127.0.0.1:18081/health` and the
 Keycloak console at `http://127.0.0.1:18080`.
 
+Open the case explorer at `http://127.0.0.1:18081/`. It is a read-only presentation
+of the same trace data returned by `/v1/traces/<correlation-id>`.
+
 The local development realm uses `admin/admin` for the Keycloak admin console and
 seeded demonstration passwords documented in `config/keycloak/meridian-realm.json`.
 These are intentionally non-production credentials.
@@ -21,6 +24,21 @@ These are intentionally non-production credentials.
 make scenario NAME=joiner-mover-leaver
 make scenario NAME=vulnerability
 make evidence
+make audit-verify
+make metrics
+```
+
+To inspect a single causal chain:
+
+```bash
+make case CORRELATION=endpoint-known-suspicious
+```
+
+To exercise review and emergency access controls:
+
+```bash
+python3 -m lab.cli access-review quarterly-privileged-access
+python3 -m lab.cli break-glass request "synthetic incident response test"
 ```
 
 To run the lightweight endpoint agent directly against the local database:
@@ -47,12 +65,23 @@ pinned image/database sources):
 ```bash
 make lab-up PROFILE=scanner
 make scanner-scan
+make scanner-ingest SCAN_FILE=artifacts/scans/python-3.12-slim.grype.json
 ```
 
 This writes a CycloneDX SBOM, a Grype JSON report, and scanner version metadata under
 `artifacts/scans/`. The offline vulnerability scenario remains the deterministic CI
 path; a scanner report must include its database version and capture time before it is
 treated as remediation evidence.
+
+## Replay a source event
+
+The event ledger and outbox support explicit replay without a message broker. Use the
+CLI or POST an envelope to `/v1/events`; duplicate source IDs and idempotency keys are
+recorded as duplicates and cannot create another ticket or containment action.
+
+```bash
+make worker
+```
 
 ## Investigate a denied containment attempt
 

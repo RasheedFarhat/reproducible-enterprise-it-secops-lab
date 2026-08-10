@@ -8,6 +8,11 @@ performance claims.
 | --- | ---: |
 | Offline unit/workflow tests | 4 passed |
 | Required offline scenarios | 3 passed |
+| Additional control-plane workflows | Access review and break-glass passed |
+| Event-to-effect dispatch | Wazuh fixture produced alert, enrichment, and one ticket |
+| Outbox processing | 0 dead-letter events in offline verification |
+| Audit hash-chain verification | Valid |
+| Evidence tamper test | Rejected by content hash mismatch |
 | Tickets in the seeded scenario pack | 3 |
 | Benign baseline alerts | 1 |
 | Containment actions | 1 synthetic isolation |
@@ -15,7 +20,8 @@ performance claims.
 | Denied policy attempts recorded | At least 1 |
 | Sigma rules compiled | 3/3 |
 | Offline normalized Sigma parity | 3/3 (100%) |
-| Live Wazuh alert lines ingested by bridge | 3 |
+| Sigma replay corpus | 6 cases; 0 false positives; 0 false negatives |
+| Live Wazuh alert lines ingested by bridge | 5 |
 | Live Grype/Syft SBOM components | 2,746 |
 | Live Grype JSON matches | 202 |
 

@@ -23,7 +23,8 @@ make scenario NAME=suspicious-endpoint
 
 Show the denied containment audit event before approval, then the approved change and
 synthetic isolation action. Highlight that the benign baseline alert is measured but
-does not create a ticket.
+does not create a ticket. Open `http://localhost:18081/cases/endpoint-known-suspicious`
+to show that the Wazuh event itself produced the alert, enrichment, and ticket.
 
 ## 2:20–3:10 — Vulnerability remediation
 
@@ -39,8 +40,9 @@ zero findings, and evidence linking both scan IDs.
 ```bash
 make verify
 make evidence
+make audit-verify
 ```
 
-Open `report.md` and answer: what happened, who approved it, what changed, and what
-evidence supports closure. Finish by showing the limitations document.
-
+Open the generated `report.md` and case explorer. Answer: what happened, who approved
+it, what changed, what policy decisions were denied, and what evidence supports closure.
+Finish by showing the limitations document and the synthetic Sigma replay metrics.

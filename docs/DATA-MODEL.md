@@ -18,6 +18,10 @@ erDiagram
   EVIDENCE }o--|| TICKETS : supports
   EVIDENCE }o--|| CHANGES : supports
   AUDIT_EVENTS }o--|| USERS : actor
+  EVENTS ||--o{ EVENT_EFFECTS : produces
+  EVENTS ||--o| OUTBOX_JOBS : queues
+  ACCESS_REVIEWS ||--o{ ACCESS_REVIEW_ITEMS : contains
+  USERS ||--o{ BREAK_GLASS_SESSIONS : requests
 ```
 
 ## Invariants
@@ -29,4 +33,8 @@ erDiagram
 5. Evidence verification recomputes the content hash and checks expiration.
 6. Audit events are append-only through the application API.
 7. Vulnerability closure records both the original and remediation scan IDs.
-
+8. Event handlers are idempotent and record their effects for replay inspection.
+9. The outbox is the durable handoff between ingestion and workflow processing; failed
+   events become dead letters rather than disappearing.
+10. Audit records form a hash chain rooted at `GENESIS`; `make audit-verify` checks it.
+11. Endpoint snapshots carry a sequence, posture, agent version, and snapshot hash.

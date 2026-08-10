@@ -16,6 +16,15 @@ class DeterministicIdentityProvider:
     def disable_user(self, external_id: str) -> None:
         return
 
+    def assign_realm_roles(self, external_id: str, roles: list[str]) -> None:
+        return
+
+    def add_group(self, external_id: str, group_name: str) -> None:
+        return
+
+    def require_totp(self, external_id: str) -> None:
+        return
+
 
 class KeycloakIdentityProvider:
     def __init__(self):
@@ -67,4 +76,57 @@ class KeycloakIdentityProvider:
         status, _ = self._request("PUT", f"/admin/realms/{self.realm}/users/{external_id}", {"enabled": False}, token)
         if status not in {200, 204}:
             raise RuntimeError(f"Keycloak user disable failed: status={status}")
+        self._request("POST", f"/admin/realms/{self.realm}/users/{external_id}/logout", token=token)
 
+    def assign_realm_roles(self, external_id: str, roles: list[str]) -> None:
+        token = self._token()
+        mappings = []
+        for role in sorted(set(roles)):
+            status, mapping = self._request(
+                "GET", f"/admin/realms/{self.realm}/roles/{urllib.parse.quote(role, safe='')}", token=token
+            )
+            if status != 200 or not mapping:
+                raise RuntimeError(f"Keycloak role lookup failed for {role}: status={status}")
+            mappings.append(mapping)
+        if mappings:
+            status, _ = self._request(
+                "POST", f"/admin/realms/{self.realm}/users/{external_id}/role-mappings/realm", mappings, token
+            )
+            if status not in {200, 204}:
+                raise RuntimeError(f"Keycloak role assignment failed: status={status}")
+
+    def add_group(self, external_id: str, group_name: str) -> None:
+        token = self._token()
+        status, groups = self._request(
+            "GET", f"/admin/realms/{self.realm}/groups?search={urllib.parse.quote(group_name)}", token=token
+        )
+        group = next((item for item in (groups or []) if item.get("name") == group_name), None)
+        if status != 200:
+            raise RuntimeError(f"Keycloak group lookup failed for {group_name}: status={status}")
+        if group is None:
+            status, _ = self._request("POST", f"/admin/realms/{self.realm}/groups", {"name": group_name}, token)
+            if status not in {201, 204}:
+                raise RuntimeError(f"Keycloak group creation failed for {group_name}: status={status}")
+            status, groups = self._request(
+                "GET", f"/admin/realms/{self.realm}/groups?search={urllib.parse.quote(group_name)}", token=token
+            )
+            group = next((item for item in (groups or []) if item.get("name") == group_name), None)
+        if group is None:
+            raise RuntimeError(f"Keycloak group was not available after creation: {group_name}")
+        status, _ = self._request(
+            "PUT", f"/admin/realms/{self.realm}/users/{external_id}/groups/{group['id']}", token=token
+        )
+        if status not in {200, 204}:
+            raise RuntimeError(f"Keycloak group assignment failed: status={status}")
+
+    def require_totp(self, external_id: str) -> None:
+        token = self._token()
+        status, user = self._request("GET", f"/admin/realms/{self.realm}/users/{external_id}", token=token)
+        if status != 200 or not user:
+            raise RuntimeError(f"Keycloak user lookup failed for MFA requirement: status={status}")
+        required = sorted(set(user.get("requiredActions", [])) | {"CONFIGURE_TOTP"})
+        status, _ = self._request(
+            "PUT", f"/admin/realms/{self.realm}/users/{external_id}", {"requiredActions": required}, token
+        )
+        if status not in {200, 204}:
+            raise RuntimeError(f"Keycloak TOTP requirement failed: status={status}")

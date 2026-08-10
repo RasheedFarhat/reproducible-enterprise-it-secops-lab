@@ -31,8 +31,11 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:18080
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health/ready >/dev/null"]
+      # The Keycloak image does not ship curl; use bash's TCP client to query
+      # the management health endpoint without adding a custom image layer.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/9000; printf \"GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3; grep -q \"200\" <&3'"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -49,10 +52,12 @@ services:
     profiles: [core, security, scanner, sigma-qa, full]
     environment:
       LAB_DATABASE_URL: postgresql://lab:lab@postgres:5432/lab
-      LAB_AUTH_MODE: deterministic
+      LAB_AUTH_MODE: ${LAB_AUTH_MODE:-keycloak}
       LAB_IDP_MODE: keycloak
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: meridian
+      KEYCLOAK_AUDIENCE: lab-control-plane
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:18080/realms/meridian}
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
     depends_on:
@@ -62,6 +67,18 @@ services:
       - "127.0.0.1:18081:8080"
     volumes:
       - ./artifacts:/app/artifacts
+      - ./fixtures:/app/fixtures:ro
+
+  event-worker:
+    build: .
+    profiles: [core, security, scanner, full]
+    command: ["python", "-m", "lab.worker"]
+    environment:
+      LAB_DATABASE_URL: postgresql://lab:lab@postgres:5432/lab
+      LAB_IDP_MODE: deterministic
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   wazuh.indexer:
     image: wazuh/wazuh-indexer:4.14.6

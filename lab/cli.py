@@ -30,6 +30,18 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("verify")
     sub.add_parser("evidence")
     sub.add_parser("sigma-qa")
+    sub.add_parser("worker")
+    sub.add_parser("audit-verify")
+    sub.add_parser("metrics")
+    case = sub.add_parser("case")
+    case.add_argument("correlation_id")
+    scanner = sub.add_parser("scanner-ingest")
+    scanner.add_argument("path")
+    access_review = sub.add_parser("access-review")
+    access_review.add_argument("name")
+    break_glass = sub.add_parser("break-glass")
+    break_glass.add_argument("action", choices=["request", "approve"])
+    break_glass.add_argument("value")
     drift = sub.add_parser("drift-check")
     drift.add_argument("--paths", nargs="*", default=["compose.yaml", "Makefile", "pyproject.toml", "rules"])
     serve = sub.add_parser("serve")
@@ -49,6 +61,39 @@ def main(argv: list[str] | None = None) -> int:
         serve(args.host, args.port, args.database)
         return 0
     lab = service(args.database)
+    if args.command == "worker":
+        print(json.dumps(lab.process_pending_events(), indent=2, sort_keys=True))
+        return 0
+    if args.command == "audit-verify":
+        result = lab.verify_audit_chain()
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["status"] == "valid" else 1
+    if args.command == "metrics":
+        print(json.dumps(lab.metrics(), indent=2, sort_keys=True))
+        return 0
+    if args.command == "case":
+        print(json.dumps(lab.trace(args.correlation_id), indent=2, sort_keys=True, default=str))
+        return 0
+    if args.command == "scanner-ingest":
+        payload = json.loads(Path(args.path).read_text())
+        lab.seed()
+        scan_id = lab.ingest_scan(payload)
+        print(json.dumps({"scan_id": scan_id, "metrics": lab.metrics()}, indent=2, sort_keys=True))
+        return 0
+    if args.command == "access-review":
+        lab.seed()
+        review_id = lab.create_access_review(args.name, lab.actor("eve.auditor"))
+        print(json.dumps({"review_id": review_id}, indent=2))
+        return 0
+    if args.command == "break-glass":
+        lab.seed()
+        if args.action == "request":
+            session_id = lab.request_break_glass(lab.actor("carol.analyst"), args.value)
+            print(json.dumps({"session_id": session_id}, indent=2))
+        else:
+            lab.approve_break_glass(args.value, lab.actor("diana.approver"))
+            print(json.dumps({"session_id": args.value, "status": "active"}, indent=2))
+        return 0
     if args.command == "seed":
         print(json.dumps(lab.seed(), indent=2))
         return 0
@@ -77,4 +122,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

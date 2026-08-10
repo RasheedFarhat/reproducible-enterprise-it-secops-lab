@@ -5,6 +5,11 @@
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
   "roles": {
     "realm": [
       {"name": "employee", "description": "Standard employee"},
@@ -16,6 +21,27 @@
       {"name": "lab_admin", "description": "Lab administrator"}
     ]
   },
+  "clients": [
+    {
+      "clientId": "lab-control-plane",
+      "name": "Meridian control plane",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:18081/*"],
+      "webOrigins": ["http://localhost:18081"]
+    }
+  ],
+  "groups": [
+    {"name": "employees", "realmRoles": ["employee"]},
+    {"name": "managers", "realmRoles": ["manager"]},
+    {"name": "helpdesk", "realmRoles": ["helpdesk"]},
+    {"name": "security-operations", "realmRoles": ["soc_analyst"]},
+    {"name": "approvers", "realmRoles": ["approver"]},
+    {"name": "auditors", "realmRoles": ["auditor"]}
+  ],
   "users": [
     {
       "username": "alice.manager",
@@ -24,7 +50,8 @@
       "firstName": "Alice",
       "lastName": "Manager",
       "credentials": [{"type": "password", "value": "alice-local", "temporary": false}],
-      "realmRoles": ["manager"]
+      "realmRoles": ["manager"],
+      "groups": ["employees", "managers"]
     },
     {
       "username": "bob.helpdesk",
@@ -33,7 +60,8 @@
       "firstName": "Bob",
       "lastName": "Helpdesk",
       "credentials": [{"type": "password", "value": "bob-local", "temporary": false}],
-      "realmRoles": ["helpdesk"]
+      "realmRoles": ["helpdesk"],
+      "groups": ["employees", "helpdesk"]
     },
     {
       "username": "carol.analyst",
@@ -42,7 +70,8 @@
       "firstName": "Carol",
       "lastName": "Analyst",
       "credentials": [{"type": "password", "value": "carol-local", "temporary": false}],
-      "realmRoles": ["soc_analyst"]
+      "realmRoles": ["soc_analyst"],
+      "groups": ["employees", "security-operations"]
     },
     {
       "username": "diana.approver",
@@ -51,8 +80,28 @@
       "firstName": "Diana",
       "lastName": "Approver",
       "credentials": [{"type": "password", "value": "diana-local", "temporary": false}],
-      "realmRoles": ["approver"]
+      "realmRoles": ["approver"],
+      "groups": ["employees", "approvers"]
+    },
+    {
+      "username": "eve.auditor",
+      "enabled": true,
+      "email": "eve.auditor@meridian.test",
+      "firstName": "Eve",
+      "lastName": "Auditor",
+      "credentials": [{"type": "password", "value": "eve-local", "temporary": false}],
+      "realmRoles": ["auditor"],
+      "groups": ["employees", "auditors"]
+    },
+    {
+      "username": "erin.employee",
+      "enabled": true,
+      "email": "erin.employee@meridian.test",
+      "firstName": "Erin",
+      "lastName": "Employee",
+      "credentials": [{"type": "password", "value": "erin-local", "temporary": false}],
+      "realmRoles": ["employee"],
+      "groups": ["employees"]
     }
   ]
 }
-

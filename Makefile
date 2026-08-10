@@ -3,7 +3,7 @@ PROFILE ?= core
 DATABASE_URL ?= sqlite:///.lab/lab.sqlite3
 COMPOSE = docker compose --profile $(PROFILE)
 
-.PHONY: doctor lab-up lab-down seed scenario verify verify-live evidence sigma-qa scanner-scan drift-check test lint clean
+.PHONY: doctor lab-up lab-down seed scenario worker audit-verify metrics case verify verify-live evidence sigma-qa scanner-scan scanner-ingest policy-test release-check drift-check test lint clean
 
 doctor:
 	@./scripts/preflight.sh $(PROFILE)
@@ -38,13 +38,44 @@ scenario:
 		LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli scenario $(NAME); \
 	fi
 
-verify: test sigma-qa
+worker:
+	@if $(COMPOSE) ps -q event-worker 2>/dev/null | grep -q .; then \
+		$(COMPOSE) exec -T event-worker python -m lab.cli worker; \
+	else \
+		LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli worker; \
+	fi
+
+audit-verify:
+	@if $(COMPOSE) ps -q control-plane 2>/dev/null | grep -q .; then \
+		$(COMPOSE) exec -T control-plane python -m lab.cli audit-verify; \
+	else \
+		LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli audit-verify; \
+	fi
+
+metrics:
+	@if $(COMPOSE) ps -q control-plane 2>/dev/null | grep -q .; then \
+		$(COMPOSE) exec -T control-plane python -m lab.cli metrics; \
+	else \
+		LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli metrics; \
+	fi
+
+case:
+	@test -n "$(CORRELATION)" || (echo "Usage: make case CORRELATION=endpoint-known-suspicious" && exit 2)
+	@if $(COMPOSE) ps -q control-plane 2>/dev/null | grep -q .; then \
+		$(COMPOSE) exec -T control-plane python -m lab.cli case $(CORRELATION); \
+	else \
+		LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli case $(CORRELATION); \
+	fi
+
+
+verify: test policy-test sigma-qa
 	@LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli verify
 
 verify-live:
 	@docker compose --profile $(PROFILE) ps
 	@curl -kfs -u admin:SecretPassword https://127.0.0.1:15601/api/status >/dev/null # gitleaks:allow
 	@curl -kfs -u admin:SecretPassword https://127.0.0.1:19200/_plugins/_security/health >/dev/null # gitleaks:allow
+	@$(COMPOSE) exec -T control-plane python -c "from lab.db import Database; import os; db=Database(os.environ['LAB_DATABASE_URL']); db.init_schema(); count=db.query_one(\"SELECT COUNT(*) AS count FROM events WHERE source = 'wazuh' AND status = 'processed'\")[\"count\"]; print('processed Wazuh events:', count); raise SystemExit(0 if count else 1)"
 	@docker compose --profile $(PROFILE) exec -T control-plane python -m lab.cli verify
 
 evidence:
@@ -67,8 +98,26 @@ scanner-scan:
 	@echo "artifacts/scans/python-3.12-slim.sbom.json"
 	@echo "artifacts/scans/python-3.12-slim.grype.json"
 
+scanner-ingest:
+	@test -n "$(SCAN_FILE)" || (echo "Usage: make scanner-ingest SCAN_FILE=artifacts/scans/python-3.12-slim.grype.json" && exit 2)
+	@if $(COMPOSE) ps -q control-plane 2>/dev/null | grep -q .; then \
+		$(COMPOSE) exec -T -e SCAN_FILE=/app/$(SCAN_FILE) control-plane python -m lab.cli scanner-ingest /app/$(SCAN_FILE); \
+	else \
+		LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli scanner-ingest $(SCAN_FILE); \
+	fi
+
+policy-test:
+	@if command -v opa >/dev/null 2>&1; then opa test policies; else echo "OPA not installed; portable policy contract checked by offline verification"; fi
+
+release-check:
+	@$(PYTHON) -m compileall -q lab tests
+	@$(PYTHON) -m lab.cli audit-verify
+	@$(PYTHON) -m lab.cli sigma-qa >/dev/null
+	@if rg -n "uses:.*@(v[0-9]|main|master)" .github/workflows; then echo "unpinned GitHub Action reference found" >&2; exit 1; fi
+	@echo "release checks: PASS"
+
 drift-check:
-	@LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli drift-check --paths compose.yaml Makefile pyproject.toml rules docs
+	@LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli drift-check --paths compose.yaml Makefile pyproject.toml rules policies docs
 
 test:
 	@$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
