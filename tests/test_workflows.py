@@ -2,6 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
+from lab.api import render_case, render_index
 from lab.db import Database
 from lab.verify import run_all
 from lab.workflows import LabService
@@ -51,6 +52,19 @@ class WorkflowTests(unittest.TestCase):
         scan = lab.db.query_one("SELECT * FROM scans WHERE id = ?", (first_scan,))
         self.assertEqual(scan["scanner_version"], "0.112.0")
         self.assertEqual(scan["database_version"], "2026-08-10T00:00:00Z")
+
+    def test_case_explorer_renders_operational_landmarks(self):
+        lab = LabService(Database("sqlite:///:memory:"))
+        self.addCleanup(lab.db.close)
+        lab.seed()
+        lab.run_joiner_mover_leaver()
+        overview = render_index(lab)
+        case = render_case(lab, "jml-jordan-lee")
+        self.assertIn("Operate the <em>messy middle.</em>", overview)
+        self.assertIn("From request to proof", overview)
+        self.assertIn("Skip to workspace", overview)
+        self.assertIn("Trace timeline", case)
+        self.assertIn("Inspect record", case)
 
 
 if __name__ == "__main__":
