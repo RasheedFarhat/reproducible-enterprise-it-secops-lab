@@ -42,5 +42,5 @@ never treat a mutable tag as the release identity.
 
 ## Boundaries
 
-The published image and evidence are synthetic portfolio artifacts. No production
+The published image and evidence are synthetic research artifacts. No production
 credentials, real endpoint actions, or claims of certification are part of this release.

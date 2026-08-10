@@ -1,4 +1,4 @@
-# IT SecOps Lab
+<h1 align="center">IT SecOps Lab</h1>
 
 <p align="center">
   <strong>Trace every change. Prove every action.</strong>
@@ -28,7 +28,7 @@
   <a href="docs/RUNBOOKS.md">Use the runbooks</a>
 </p>
 
-> **Portfolio boundary:** Every user, device, alert, vulnerability, approval, and containment action is synthetic. This repository is a local demonstration, not a production deployment or compliance certification.
+> **Research boundary:** Every user, device, alert, vulnerability, approval, and containment action is synthetic. This repository is a local learning environment, not a production deployment or compliance certification.
 
 ## The goal
 
@@ -46,7 +46,7 @@ The project is intentionally more than a dashboard. It demonstrates how to opera
 
 ## Why I built it
 
-I wanted a portfolio project that proves operational reasoning, not only interface work or isolated detections. The useful question is not simply whether an alert exists. It is:
+I wanted a controlled learning environment that develops operational reasoning, not only interface work or isolated detections. The useful question is not simply whether an alert exists. It is:
 
 > What happened, who acted, who approved it, what changed, and what evidence supports closure?
 
@@ -272,4 +272,4 @@ Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before interpreting results.
 
 ## License and security
 
-The application code and original lab fixtures are available under the [MIT License](LICENSE). Security concerns should follow [SECURITY.md](SECURITY.md). This repository is intended for local, synthetic experimentation and public portfolio review.
+The application code and original lab fixtures are available under the [MIT License](LICENSE). Security concerns should follow [SECURITY.md](SECURITY.md). This repository is intended for local, synthetic learning, research, and controlled experimentation.
