@@ -1,4 +1,3 @@
 # Generated dependency lock for the optional PostgreSQL/Keycloak runtime.
-PyJWT[crypto]==2.10.1
+PyJWT[crypto]==2.13.0
 psycopg[binary]==3.2.10
-

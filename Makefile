@@ -43,8 +43,8 @@ verify: test sigma-qa
 
 verify-live:
 	@docker compose --profile $(PROFILE) ps
-	@curl -kfs -u admin:SecretPassword https://127.0.0.1:15601/api/status >/dev/null
-	@curl -kfs -u admin:SecretPassword https://127.0.0.1:19200/_plugins/_security/health >/dev/null
+	@curl -kfs -u admin:SecretPassword https://127.0.0.1:15601/api/status >/dev/null # gitleaks:allow
+	@curl -kfs -u admin:SecretPassword https://127.0.0.1:19200/_plugins/_security/health >/dev/null # gitleaks:allow
 	@docker compose --profile $(PROFILE) exec -T control-plane python -m lab.cli verify
 
 evidence:

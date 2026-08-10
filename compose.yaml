@@ -155,7 +155,7 @@ services:
       API_USERNAME: wazuh-wui
       API_PASSWORD: MyS3cr37P450r.*-
     healthcheck:
-      test: ["CMD-SHELL", "curl -kfs -u admin:SecretPassword https://localhost:5601/api/status >/dev/null"]
+      test: ["CMD-SHELL", "curl -kfs -u admin:SecretPassword https://localhost:5601/api/status >/dev/null"] # gitleaks:allow
       interval: 30s
       timeout: 10s
       retries: 5
