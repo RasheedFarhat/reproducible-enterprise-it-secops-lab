@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RasheedFarhat/it-secops-lab/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/RasheedFarhat/it-secops-lab/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="https://github.com/RasheedFarhat/it-secops-lab/security/code-scanning"><img src="https://img.shields.io/badge/CodeQL-enabled-2ea44f.svg?logo=github&logoColor=white" alt="CodeQL enabled"></a>
-  <a href="https://github.com/RasheedFarhat/it-secops-lab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg" alt="MIT license"></a>
+  <a href="https://github.com/RasheedFarhat/control-plane/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/RasheedFarhat/control-plane/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/RasheedFarhat/control-plane/security/code-scanning"><img src="https://img.shields.io/badge/CodeQL-enabled-2ea44f.svg?logo=github&logoColor=white" alt="CodeQL enabled"></a>
+  <a href="https://github.com/RasheedFarhat/control-plane/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg" alt="MIT license"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg?logo=python&logoColor=white" alt="Python 3.11 or newer"></a>
   <img src="https://img.shields.io/badge/reproducibility-offline--first-6f42c1.svg" alt="Offline-first reproducibility">
 </p>
@@ -106,9 +106,15 @@ For the complete walkthrough, see [docs/DEMO.md](docs/DEMO.md).
 
 ## Operational chain
 
+![Case explorer showing the endpoint-known-suspicious correlation thread: a valid audit chain, counts for events, alerts, tickets, changes, and evidence, a trace timeline beginning with the Wazuh event, and a sidebar reporting one verified closure proof and two policy denials](assets/readme/case-explorer.png)
+
+The case explorer is served by the control plane itself at [http://localhost:18081/](http://localhost:18081/). A correlation ID is the spine of a case, so the source event, the alert, the ticket, the change, the approval, and the closure evidence all resolve to one inspectable thread. Denials stay in the thread rather than disappearing, which is why the sidebar reports them as a first-class number.
+
+The same case reads the same way from the command line, and this run reproduces from a fresh SQLite database with no Compose stack running:
+
 ![Terminal session showing the suspicious-endpoint scenario: containment denied without an approval, self-approval denied, an independent approver approving the change, containment executing, and the audit chain verifying as valid](assets/readme/scenario-run.png)
 
-That is one offline run of the `suspicious-endpoint` scenario against a fresh SQLite database, with no Compose stack running. The commands shown reproduce it exactly, and the record count reflects that starting state. The trace is the central design choice. Containment is denied while no valid approval exists, the requester is denied when trying to approve their own change, a second identity approves it, and only then does the action execute. Every one of those decisions is a hash-chained audit record, so a case is not closed because a command returned successfully. It is closed when the required state transition happened, the authorization boundary allowed it, and fresh evidence supports the result.
+That trace is the central design choice. Containment is denied while no valid approval exists, the requester is denied when trying to approve their own change, a second identity approves it, and only then does the action execute. Every one of those decisions is a hash-chained audit record, so a case is not closed because a command returned successfully. It is closed when the required state transition happened, the authorization boundary allowed it, and fresh evidence supports the result.
 
 ~~~mermaid
 flowchart LR

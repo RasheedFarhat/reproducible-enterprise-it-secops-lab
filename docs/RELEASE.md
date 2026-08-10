@@ -33,7 +33,7 @@ For a published image, record its immutable digest and verify the attestation wi
 
 ```bash
 gh attestation verify oci://ghcr.io/rasheedfarhat/it-secops-lab \
-  -R RasheedFarhat/it-secops-lab
+  -R RasheedFarhat/control-plane
 ```
 
 GitHub also supports downloading the attestation bundle and trusted roots for offline
