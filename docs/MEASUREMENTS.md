@@ -6,7 +6,7 @@ performance claims.
 
 | Check | Result |
 | --- | ---: |
-| Offline unit/workflow tests | 4 passed |
+| Offline unit/workflow tests | 6 passed |
 | Required offline scenarios | 3 passed |
 | Additional control-plane workflows | Access review and break-glass passed |
 | Event-to-effect dispatch | Wazuh fixture produced alert, enrichment, and one ticket |

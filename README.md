@@ -1,50 +1,86 @@
 # IT SecOps Lab
 
-An independent, reproducible lab for a fictional regulated fintech/SaaS company.
-It demonstrates the operational chain between IT support, identity, endpoint state,
-security alerts, approvals, vulnerability remediation, and audit evidence.
+<p align="center">
+  <strong>Trace every change. Prove every action.</strong>
+</p>
 
-This is an operations lab, not a dashboard and not an AI detector.
+<p align="center">
+  A reproducible, approval-gated IT and security operations lab for the messy middle between identity, endpoints, alerts, remediation, and audit evidence.
+</p>
 
-The next-level release models a small control plane: source events enter a durable
-PostgreSQL outbox, idempotent handlers create normalized cases, policy decisions gate
-privileged actions, and a hash-linked audit/evidence trail supports closure.
+<p align="center">
+  <a href="https://github.com/RasheedFarhat/it-secops-lab/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/RasheedFarhat/it-secops-lab/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/RasheedFarhat/it-secops-lab/security/code-scanning"><img src="https://img.shields.io/badge/CodeQL-enabled-2ea44f.svg?logo=github&logoColor=white" alt="CodeQL enabled"></a>
+  <a href="https://github.com/RasheedFarhat/it-secops-lab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg" alt="MIT license"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg?logo=python&logoColor=white" alt="Python 3.11 or newer"></a>
+  <img src="https://img.shields.io/badge/reproducibility-offline--first-6f42c1.svg" alt="Offline-first reproducibility">
+</p>
 
-## What it proves
+<p align="center">
+  <img src="assets/readme/stack.svg" alt="Technology stack: Python, Docker Compose, PostgreSQL, Keycloak, Wazuh, Grype, Syft, and GitHub Actions">
+</p>
 
-- A joiner/mover/leaver request becomes identity, MFA, device, ticket, entitlement,
-  and closure evidence.
-- A suspicious endpoint alert becomes enrichment, an ITSM incident, an approval-gated
-  containment change, and a traceable evidence record.
-- A vulnerability finding becomes an affected asset, remediation ticket, patch, rescan,
-  and fresh closure evidence.
-- Duplicate events are idempotent.
-- Unauthorized actions are denied and audited.
-- Stale evidence cannot become verified.
-- Configuration drift is detectable.
-- Sigma migration quality can be measured instead of described vaguely.
-- A Wazuh event can automatically become an alert, enrichment, ticket, change, action,
-  and evidence chain without the scenario runner creating those records directly.
-- Audit records are hash-linked and evidence packs include JSONL timelines, per-record
-  evidence files, checksums, policy decisions, and metrics.
-- Access reviews and short-lived break-glass access are modeled as first-class workflows.
+<p align="center">
+  <a href="#quick-start">Run it</a> ·
+  <a href="#the-three-minute-proof">See the proof path</a> ·
+  <a href="docs/DEMO.md">Open the demo guide</a> ·
+  <a href="docs/architecture.md">Read the architecture</a> ·
+  <a href="docs/RUNBOOKS.md">Use the runbooks</a>
+</p>
 
-All tenants, users, events, vulnerabilities, and containment actions are synthetic.
-Containment updates a simulated device state only; it never modifies the host or a
-real network.
+> **Portfolio boundary:** Every user, device, alert, vulnerability, approval, and containment action is synthetic. This repository is a local demonstration, not a production deployment or compliance certification.
+
+## The goal
+
+Most IT and security work is not a single tool. It is a chain of handoffs:
+
+~~~text
+request -> identity -> MFA -> endpoint state -> ticket -> alert -> approval -> action -> evidence
+~~~
+
+This lab makes that chain executable and inspectable.
+
+The fictional organization is a regulated fintech and SaaS company. A lifecycle request can change a user's identity, entitlements, device assignment, ITSM ticket, security posture, and closure evidence. A suspicious endpoint can produce a Wazuh alert, an enriched case, an approval-gated containment proposal, a simulated isolation action, and a verifiable audit trail.
+
+The project is intentionally more than a dashboard. It demonstrates how to operate the boundary between IT support, identity, endpoint telemetry, security operations, vulnerability management, approvals, and compliance evidence.
+
+## Why I built it
+
+I wanted a portfolio project that proves operational reasoning, not only interface work or isolated detections. The useful question is not simply whether an alert exists. It is:
+
+> What happened, who acted, who approved it, what changed, and what evidence supports closure?
+
+The lab answers that question with deterministic data, explicit policy decisions, relational constraints, idempotent event handling, fresh evidence requirements, and an evidence pack that can be inspected after the workflow completes.
+
+For a reviewer, the repository demonstrates:
+
+- How an employee lifecycle request becomes identity, MFA, device, ticket, entitlement, and closure evidence.
+- How a security alert becomes triage, enrichment, ownership, approval, simulated containment, and closure.
+- How a vulnerability finding becomes remediation, patch state, rescan, and fresh evidence.
+- How unauthorized, duplicate, stale, self-approved, expired, and rejected actions are denied and recorded.
+- How the same workflow can be reproduced offline, in Docker, and in CI.
+
+## The three-minute proof
+
+| Scenario | Trigger | Control being demonstrated | Evidence produced |
+| --- | --- | --- | --- |
+| Joiner, mover, leaver | Lifecycle request | MFA, role mapping, entitlement changes, offboarding completeness | Identity, device, ticket, audit, and closure records |
+| Suspicious endpoint | Wazuh event | Alert enrichment, independent approval, simulated containment | Alert, ticket, change, approval, action, and post-action evidence |
+| Vulnerability remediation | Grype finding | Affected asset ownership, remediation change, fresh rescan | SBOM metadata, scanner version, finding, patch, rescan, and closure evidence |
+| Sigma migration QA | Seeded event corpus | Compatibility measurement and manual-review boundaries | Compile results, parity results, replay metrics, and migration report |
 
 ## Quick start
 
-The offline verification path requires only Python 3.11+:
+The offline path needs only Python 3.11 or newer:
 
-```bash
+~~~bash
 make verify
 make evidence
-```
+~~~
 
-The lightweight Core profile uses Docker, PostgreSQL, and Keycloak:
+The lightweight Core profile adds PostgreSQL, Keycloak, the control plane, the event worker, and the endpoint simulator:
 
-```bash
+~~~bash
 make lab-up
 make seed
 make scenario NAME=joiner-mover-leaver
@@ -52,102 +88,188 @@ make scenario NAME=vulnerability
 make metrics
 make audit-verify
 make evidence
-```
+~~~
 
-The case explorer is available at [http://localhost:18081/](http://localhost:18081/)
-when the Core profile is running. Live API calls use Keycloak OIDC in Docker; offline
-CLI verification remains deterministic and does not require a running identity provider.
+Open the local case explorer at [http://localhost:18081/](http://localhost:18081/).
 
-The Wazuh profile is intentionally separate because it is resource-heavy:
+The security profile is deliberately separate because Wazuh is resource-heavy:
 
-```bash
+~~~bash
 make lab-up PROFILE=security
 make seed
 make scenario NAME=suspicious-endpoint PROFILE=security
 make verify-live PROFILE=security
-```
+~~~
 
-The current Wazuh Docker guidance supports ARM64 but lists 8 GB RAM as the minimum
-for a single-node stack. Do not run all profiles simultaneously on a constrained
-host.
+Only one Docker profile should be active on a constrained machine. The offline suite does not require Docker, Wazuh, internet access, or a running identity provider.
+
+For the complete walkthrough, see <code>docs/DEMO.md</code>.
+
+## Operational chain
+
+![Control loop from request through identity, endpoint state, detection, approval, action, and evidence](assets/readme/case-explorer.png)
+
+The visual above is a synthetic case-explorer snapshot. It shows the central design choice: a case is not closed because a command returned successfully. It is closed when the required state transition happened, the authorization boundary allowed it, and fresh evidence supports the result.
+
+~~~mermaid
+flowchart LR
+  Request["Request or source event"] --> Normalize["Normalize and correlate"]
+  Normalize --> State["PostgreSQL canonical state"]
+  State --> Policy["Policy decision"]
+  Policy -->|allowed| Action["Workflow action"]
+  Policy -->|denied| Audit["Denied audit event"]
+  Action --> Evidence["Fresh evidence"]
+  Evidence --> Closure["Verified closure"]
+  Action --> Audit
+  Audit --> Pack["Evidence pack"]
+  Closure --> Pack
+~~~
 
 ## Architecture
 
-```mermaid
+~~~mermaid
 flowchart LR
-  User["Human operator"] --> KC["Keycloak\nOIDC · groups · roles · MFA"]
-  KC --> API["Python control plane\nAPI · CLI · policy engine"]
-  API --> PG[("PostgreSQL\ncanonical lab state")]
-  PG --> Outbox["Event ledger + outbox\nretries · dead letters · replay"]
-  Outbox --> API
-  Agent["Lightweight endpoint agent"] --> API
+  Human["Human operator"] --> Keycloak["Keycloak\nOIDC, groups, roles, TOTP"]
+  Keycloak --> API["Python control plane\nAPI, CLI, workflows, policy"]
+  API --> PostgreSQL[("PostgreSQL\ncanonical lab state")]
+  PostgreSQL --> Outbox["Event ledger and outbox\nretries, dead letters, replay"]
+  Outbox --> Worker["Event worker"]
+  Worker --> API
+  Endpoint["Lightweight endpoint agent"] --> API
   Wazuh["Wazuh security profile"] --> Bridge["Alert bridge"] --> API
-  Scan["Grype/Syft scanner"] --> API
-  API --> Pack["Evidence pack\nchain · checksums · timeline · report"]
-  API --> ITSM["Native ITSM workflow\ntickets · SLAs · changes · approvals"]
-```
+  Scanner["Grype and Syft"] --> API
+  API --> ITSM["Native ITSM workflow\ntickets, SLAs, changes, approvals"]
+  API --> Evidence["Evidence pack\ntimeline, hashes, report, metrics"]
+~~~
 
-## Repository map
+The control plane owns normalized workflow state. Keycloak, Wazuh, endpoint telemetry, and scanners act as source-system adapters. PostgreSQL stores the canonical lab records, including correlation IDs, external identifiers, policy decisions, tickets, changes, approvals, audit events, and evidence verification state.
 
-| Path | Purpose |
-| --- | --- |
-| `lab/` | Control plane, workflows, outbox worker, policy, evidence, API, CLI, and verification |
-| `tests/` | Offline invariants and workflow regression tests |
-| `rules/sigma/` | Independently authored Sigma-shaped migration corpus |
-| `policies/` | Rego policy bundle and policy tests mirrored by the portable evaluator |
-| `fixtures/scans/` | Independently authored Grype ingestion fixture |
-| `config/keycloak/` | Deterministic realm bootstrap |
-| `compose.yaml` | Core, security, scanner, and Sigma-QA profiles |
-| `docs/` | Architecture, data model, threat model, runbooks, and limitations |
-| `.github/workflows/` | CI and scheduled drift checks |
+The default <code>core</code> profile is intentionally small. <code>security</code>, <code>scanner</code>, and <code>sigma-qa</code> are optional profiles that can be started one at a time. See <code>docs/architecture.md</code> for service boundaries and runtime profiles.
 
-## Enterprise concept mapping
+## Tools and why they are here
 
-| Lab implementation | Enterprise concept demonstrated |
-| --- | --- |
-| Keycloak | Identity provider, OIDC, RBAC, MFA, group-based access |
-| Native ITSM service | ITSM-style requests, incidents, SLAs, approvals, changes, KB |
-| PostgreSQL | Canonical operational and audit data store |
-| Lightweight endpoint agent | Endpoint inventory, heartbeat, patch state |
-| Wazuh | Host security monitoring and alert production |
-| Grype/Syft | Vulnerability and SBOM workflow |
-| PostgreSQL outbox | Event processing, retries, dead-letter handling, and replay |
-| Rego policy bundle | Reviewable authorization and separation-of-duties contract |
+| Tool | What I use it for | Why I chose it | What the repository proves |
+| --- | --- | --- | --- |
+| Python | Control plane, CLI, API, adapters, tests | Small, readable, easy to run on a constrained machine | Workflow logic, policy enforcement, evidence generation, and deterministic verification |
+| PostgreSQL | Canonical state, event ledger, outbox, audit records | Relational constraints make idempotency and traceability explicit | Source event uniqueness, ticket fingerprints, evidence metadata, and durable state |
+| Docker Compose | Local service profiles | Reproducible service boundaries without requiring a large platform | Core, security, scanner, Sigma-QA, and full runtime profiles |
+| Keycloak | OIDC, groups, roles, and TOTP MFA | Concrete identity-provider behavior with an importable realm | Role transitions, MFA requirements, service accounts, and authorization checks |
+| Native ITSM workflow | Tickets, priorities, SLAs, approvals, changes, and knowledge entries | Keeps the default stack lightweight and PostgreSQL-backed | ITSM concepts without claiming experience with products not used here |
+| Endpoint agent | Inventory, heartbeat, patch state, and simulated isolation | Provides endpoint posture without Fleet or a production agent | Device ownership, patch evidence, baselines, and allowlisted containment state |
+| Wazuh | Security monitoring and alert production | Demonstrates a real security telemetry path in an optional profile | Alert ingestion, normalization, enrichment, ticket linkage, and live verification |
+| Grype and Syft | Vulnerability findings and SBOM metadata | Fits container and filesystem workflows and records scanner context | Finding-to-asset-to-remediation-to-rescan evidence |
+| GitHub Actions | Tests, CodeQL, image builds, SBOMs, and attestations | Makes reproducibility visible to a public repository visitor | Offline checks, pinned actions, AMD64 and ARM64 builds, and release provenance |
+| Rego and portable policy evaluation | Authorization and separation of duties | Makes policy reviewable while preserving an offline fallback | Denials, self-approval prevention, MFA gates, and independent approval rules |
+| Mermaid | Architecture and workflow diagrams | Renders directly in GitHub Markdown | A readable system view without a proprietary diagram tool |
 
-The project does not claim ServiceNow, Okta, Intune, Active Directory, Microsoft 365,
-or production experience with any other vendor not actually used here.
+## How I learned this stack
 
-## Scenarios and reports
+I learned it by building the smallest useful slice first, then adding one operational boundary at a time:
 
-`make verify` runs deterministic tests for:
+1. I started with deterministic workflow tests and a local data model so the important rules could be checked without Docker.
+2. I added PostgreSQL as the canonical operational store, then used constraints and correlation IDs to make duplicate events visible and safe to replay.
+3. I introduced Keycloak for OIDC, groups, roles, and TOTP MFA, and kept authorization in the control plane instead of assuming that a UI would enforce it.
+4. I added the endpoint agent, Wazuh bridge, and scanner adapters only after the core lifecycle and evidence rules were testable.
+5. I documented each boundary with runbooks, a threat model, a data model, limitations, and measured results.
+6. I used GitHub Actions, pinned dependencies, multi-architecture builds, SBOMs, and attestations to make the project reproducible for someone who did not build it with me.
+
+The learning method is part of the project: read official documentation, build a narrow integration, write the failure-mode test, record the limitation, and only then add the next system.
+
+## What verification proves
+
+Run the offline gate with:
+
+~~~bash
+make verify
+make lint
+make release-check
+~~~
+
+The verification suite covers:
 
 - RBAC and MFA denials.
 - Approval gates and self-approval prevention.
+- Expired and revoked approval rejection.
 - Duplicate event and duplicate ticket handling.
 - Alert-to-ticket traceability.
 - Stale evidence rejection.
 - Vulnerability closure only after a fresh rescan.
 - Benign baseline measurement.
-- Sigma compatibility parity.
+- Sigma compatibility parity and replay metrics.
 - Event dispatch, outbox completion, audit-chain verification, and tamper rejection.
 - Access review and break-glass approval workflows.
-- Sigma replay precision/recall against the synthetic corpus.
+- Configuration drift detection.
 
-`make evidence` writes a machine-readable pack and `report.md` under
-`artifacts/evidence/<timestamp>/`. It is designed to answer: “What happened, who
-approved it, what changed, and what evidence supports closure?” The pack includes
-`manifest.json`, `checksums.txt`, `timeline.json`, `events.jsonl`, per-record evidence
-files, policy decisions, and bounded synthetic metrics.
+<code>make evidence</code> writes a machine-readable pack under <code>artifacts/evidence/&lt;timestamp&gt;/</code>:
 
-For release builds, see [`docs/RELEASE.md`](docs/RELEASE.md) for image digests, SBOMs,
-GitHub artifact attestations, and offline verification expectations.
+~~~text
+manifest.json
+timeline.json
+events.jsonl
+tickets.json
+approvals.json
+changes.json
+evidence/
+checksums.txt
+report.md
+~~~
 
-See [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md) for a bounded validation record and
-the distinction between synthetic CI measurements and live scanner output.
+The report is designed to answer:
 
-## Limitations
+| Audit question | Evidence path |
+| --- | --- |
+| What happened? | Correlated event envelope and chronological timeline |
+| Who initiated it? | Human or service actor, source, and correlation ID |
+| Who approved it? | Approval record, role, timestamp, and separation-of-duties check |
+| What changed? | State transition, change record, and action output |
+| Which records are linked? | Alert, device, ticket, approval, change, and evidence identifiers |
+| Is closure supported? | Freshness status, content hash, producer, capture time, and verification decision |
+| Were bad attempts recorded? | Denied policy decisions, duplicate replays, and rejected evidence |
 
-Read [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) before interpreting results. This
-repository demonstrates workflow controls over synthetic data. It is not a production
-deployment, independent benchmark, compliance certification, or claim of detection
-accuracy in a real environment.
+See <code>docs/MEASUREMENTS.md</code> for the current bounded validation record. Those results describe this synthetic corpus and are not production accuracy, compliance, or performance claims.
+
+## Guides by reader
+
+| If you want to... | Start here |
+| --- | --- |
+| Run the project quickly | <code>docs/DEMO.md</code> and the Quick Start above |
+| Understand the system | <code>docs/architecture.md</code>, <code>docs/DATA-MODEL.md</code>, and <code>docs/THREAT_MODEL.md</code> |
+| Operate a scenario | <code>docs/RUNBOOKS.md</code> |
+| Review Sigma migration quality | <code>docs/SIGMA-QA.md</code> |
+| Validate release integrity | <code>docs/RELEASE.md</code> and <code>docs/VERSIONS.md</code> |
+| Understand limitations | <code>docs/LIMITATIONS.md</code>, <code>SECURITY.md</code>, and <code>THIRD_PARTY_NOTICES.md</code> |
+| Inspect the implementation | <code>lab/</code>, <code>tests/</code>, <code>policies/</code>, and <code>compose.yaml</code> |
+
+## Enterprise concept mapping
+
+| Lab implementation | Enterprise concept demonstrated |
+| --- | --- |
+| Keycloak | Identity provider, OIDC, RBAC, MFA, and group-based access |
+| Native ITSM service | ITSM-style requests, incidents, SLAs, approvals, changes, and knowledge base |
+| PostgreSQL | Canonical operational and audit data store |
+| Lightweight endpoint agent | Endpoint inventory, heartbeat, patch state, and device action adapter |
+| Wazuh | Host security monitoring and alert production |
+| Grype and Syft | Vulnerability and SBOM workflow |
+| PostgreSQL outbox | Event processing, retries, dead-letter handling, and replay |
+| Rego policy bundle | Reviewable authorization and separation-of-duties contract |
+
+The project does not claim ServiceNow, Okta, Intune, Active Directory, Microsoft 365, or production incident-response experience. It demonstrates the underlying concepts using tools that are actually present in this repository.
+
+## Boundaries and limitations
+
+Read <code>docs/LIMITATIONS.md</code> before interpreting results.
+
+- All users, devices, endpoint states, security events, and vulnerabilities are synthetic.
+- The endpoint agent is a lab simulator, not a production EDR or MDM agent.
+- The native ITSM workflow is intentionally smaller than ServiceNow, GLPI, or Zammad.
+- Wazuh is resource-heavy and optional on constrained hosts.
+- Containment changes a simulated device state and never modifies a real host or network.
+- Offline Sigma parity is a semantic harness, not proof that every Wazuh release behaves identically in live deployment.
+- False-positive measurements describe only the committed synthetic corpus.
+- Evidence hashes prove artifact integrity, not truth of the underlying event.
+- Development credentials must never be reused outside this lab.
+- No result is a regulatory certification.
+
+## License and security
+
+The application code and original lab fixtures are available under the MIT License. Security concerns should follow <code>SECURITY.md</code>. This repository is intended for local, synthetic experimentation and public portfolio review.

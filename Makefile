@@ -3,7 +3,7 @@ PROFILE ?= core
 DATABASE_URL ?= sqlite:///.lab/lab.sqlite3
 COMPOSE = docker compose --profile $(PROFILE)
 
-.PHONY: doctor lab-up lab-down seed scenario worker audit-verify metrics case verify verify-live evidence sigma-qa scanner-scan scanner-ingest policy-test release-check drift-check test lint clean
+.PHONY: doctor lab-up lab-down seed scenario worker audit-verify metrics case verify verify-live evidence sigma-qa scanner-scan scanner-ingest policy-test release-check drift-check text-check test lint clean
 
 doctor:
 	@./scripts/preflight.sh $(PROFILE)
@@ -68,7 +68,7 @@ case:
 	fi
 
 
-verify: test policy-test sigma-qa
+verify: text-check test policy-test sigma-qa
 	@LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli verify
 
 verify-live:
@@ -109,12 +109,15 @@ scanner-ingest:
 policy-test:
 	@if command -v opa >/dev/null 2>&1; then opa test policies; else echo "OPA not installed; portable policy contract checked by offline verification"; fi
 
-release-check:
+release-check: text-check
 	@$(PYTHON) -m compileall -q lab tests
 	@$(PYTHON) -m lab.cli audit-verify
 	@$(PYTHON) -m lab.cli sigma-qa >/dev/null
 	@if rg -n "uses:.*@(v[0-9]|main|master)" .github/workflows; then echo "unpinned GitHub Action reference found" >&2; exit 1; fi
 	@echo "release checks: PASS"
+
+text-check:
+	@$(PYTHON) -c 'from pathlib import Path; import subprocess, sys; bad = (bytes.fromhex("e28093"), bytes.fromhex("e28094")); files = [Path(p.decode()) for p in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p]; hits = [str(p) for p in files if any(token in p.read_bytes() for token in bad)]; print("unicode dash found in: " + ", ".join(hits), file=sys.stderr) if hits else None; raise SystemExit(1 if hits else 0)'
 
 drift-check:
 	@LAB_DATABASE_URL='$(DATABASE_URL)' $(PYTHON) -m lab.cli drift-check --paths compose.yaml Makefile pyproject.toml rules policies docs

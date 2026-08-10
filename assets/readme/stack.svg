@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="176" viewBox="0 0 1200 176" role="img" aria-labelledby="title desc">
+  <title id="title">IT SecOps Lab technology stack</title>
+  <desc id="desc">Eight labeled technology tiles for Python, Docker Compose, PostgreSQL, Keycloak, Wazuh, Grype, Syft, and GitHub Actions.</desc>
+  <rect width="1200" height="176" rx="22" fill="#0b1220"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(16 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#3776ab"/>
+      <text x="68" y="57" fill="#fff" font-size="23" font-weight="700" text-anchor="middle">PY</text>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">Python</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">control plane</text>
+    </g>
+    <g transform="translate(164 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#2496ed"/>
+      <path d="M52 50h32M57 41h22M57 59h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">Docker</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">profiles</text>
+    </g>
+    <g transform="translate(312 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#336791"/>
+      <ellipse cx="68" cy="42" rx="15" ry="7" fill="none" stroke="#fff" stroke-width="4"/>
+      <path d="M53 42v16c0 4 7 7 15 7s15-3 15-7V42" fill="none" stroke="#fff" stroke-width="4"/>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">PostgreSQL</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">canonical state</text>
+    </g>
+    <g transform="translate(460 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#4d9f38"/>
+      <path d="M54 54c8-22 28-22 28 0-5 8-23 8-28 0Z" fill="none" stroke="#fff" stroke-width="4"/>
+      <circle cx="60" cy="47" r="3" fill="#fff"/><circle cx="76" cy="47" r="3" fill="#fff"/>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">Keycloak</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">OIDC and MFA</text>
+    </g>
+    <g transform="translate(608 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#00a4c7"/>
+      <path d="M50 55l18-17 18 17-18 9Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M56 62h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">Wazuh</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">alert path</text>
+    </g>
+    <g transform="translate(756 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#f08c46"/>
+      <path d="M55 54h26M60 43h16M60 65h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">Grype</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">findings</text>
+    </g>
+    <g transform="translate(904 16)">
+      <rect width="136" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="68" cy="48" r="25" fill="#5b8ff9"/>
+      <path d="M54 43h28v18H54Z" fill="none" stroke="#fff" stroke-width="4"/>
+      <path d="M59 37v12M68 37v12M77 37v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <text x="68" y="103" fill="#dbeafe" font-size="16" font-weight="700" text-anchor="middle">Syft</text>
+      <text x="68" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">SBOM</text>
+    </g>
+    <g transform="translate(1052 16)">
+      <rect width="132" height="144" rx="16" fill="#17243a" stroke="#36527a"/>
+      <circle cx="66" cy="48" r="25" fill="#24292f"/>
+      <path d="M53 48l13-11 13 11-13 11Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M66 37v22" stroke="#fff" stroke-width="4"/>
+      <text x="66" y="103" fill="#dbeafe" font-size="15" font-weight="700" text-anchor="middle">Actions</text>
+      <text x="66" y="125" fill="#91a4c0" font-size="12" text-anchor="middle">CI and release</text>
+    </g>
+  </g>
+</svg>
