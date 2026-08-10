@@ -17,8 +17,25 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
+      - name: Install OPA
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/opa "https://openpolicyagent.org/downloads/v${OPA_VERSION}/opa_linux_amd64_static"
+          echo "${OPA_SHA256}  /tmp/opa" | sha256sum --check --status
+          chmod +x /tmp/opa
+          sudo mv /tmp/opa /usr/local/bin/opa
+          opa version
+        env:
+          OPA_VERSION: 1.19.0
+          OPA_SHA256: 1dd5c5591ff856f5e20a1d66bafae9511ddf3c5552ed3b5070c70b2b6580ee3f
       - name: Compile and test
         run: make verify lint
+        env:
+          REQUIRE_OPA: "1"
+      - name: Re-run the suite with Rego as the enforcement engine
+        run: make test
+        env:
+          LAB_POLICY_ENGINE: opa
       - name: Build application image
         run: docker build --tag meridian-lab:test .
       - name: Upload evidence smoke artifact
@@ -27,6 +44,40 @@ jobs:
           name: offline-verification
           path: artifacts
           if-no-files-found: ignore
+
+  postgres:
+    # The offline suite runs on SQLite.  This job runs the same tests against
+    # PostgreSQL so the portability claim is tested rather than asserted.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab
+          POSTGRES_DB: lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lab"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Install PostgreSQL driver
+        run: python -m pip install --quiet "psycopg[binary]"
+      - name: Run the test suite against PostgreSQL
+        # test_full_offline_verification carries the whole invariant suite, so
+        # this covers scenarios, idempotency, and the audit chain on PostgreSQL.
+        run: make test
+        env:
+          LAB_TEST_DATABASE_URL: postgresql://lab:lab@127.0.0.1:5432/lab
 
   build-multiarch:
     runs-on: ubuntu-latest

@@ -45,4 +45,4 @@ make audit-verify
 
 Open the generated `report.md` and case explorer. Answer: what happened, who approved
 it, what changed, what policy decisions were denied, and what evidence supports closure.
-Finish by showing the limitations document and the synthetic Sigma replay metrics.
+Finish by showing the limitations document and the measured corpus results.

@@ -3,7 +3,7 @@ name: it-secops-lab
 services:
   postgres:
     image: postgres:16-alpine
-    profiles: [core, security, scanner, sigma-qa, full]
+    profiles: [core, security, scanner, full]
     environment:
       POSTGRES_DB: lab
       POSTGRES_USER: lab
@@ -49,7 +49,7 @@ services:
 
   control-plane:
     build: .
-    profiles: [core, security, scanner, sigma-qa, full]
+    profiles: [core, security, scanner, full]
     environment:
       LAB_DATABASE_URL: postgresql://lab:lab@postgres:5432/lab
       LAB_AUTH_MODE: ${LAB_AUTH_MODE:-keycloak}
@@ -82,7 +82,7 @@ services:
 
   wazuh.indexer:
     image: wazuh/wazuh-indexer:4.14.6
-    profiles: [security, sigma-qa, full]
+    profiles: [security, full]
     depends_on:
       wazuh-certs:
         condition: service_completed_successfully
@@ -114,7 +114,7 @@ services:
 
   wazuh.manager:
     image: wazuh/wazuh-manager:4.14.6
-    profiles: [security, sigma-qa, full]
+    profiles: [security, full]
     depends_on:
       - wazuh.indexer
     environment:
@@ -157,7 +157,7 @@ services:
 
   wazuh.dashboard:
     image: wazuh/wazuh-dashboard:4.14.6
-    profiles: [security, sigma-qa, full]
+    profiles: [security, full]
     depends_on:
       wazuh.indexer:
         condition: service_healthy
@@ -190,7 +190,7 @@ services:
 
   wazuh-certs:
     image: wazuh/wazuh-certs-generator:0.0.4
-    profiles: [security, sigma-qa, full]
+    profiles: [security, full]
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >-
@@ -207,7 +207,7 @@ services:
 
   alert-bridge:
     build: .
-    profiles: [security, sigma-qa, full]
+    profiles: [security, full]
     command: ["python", "-m", "lab.wazuh_bridge", "--input", "/var/ossec/logs/alerts/alerts.json"]
     environment:
       LAB_DATABASE_URL: postgresql://lab:lab@postgres:5432/lab
