@@ -106,9 +106,9 @@ For the complete walkthrough, see [docs/DEMO.md](docs/DEMO.md).
 
 ## Operational chain
 
-![Control loop from request through identity, endpoint state, detection, approval, action, and evidence](assets/readme/case-explorer.png)
+![Terminal session showing the suspicious-endpoint scenario: containment denied without an approval, self-approval denied, an independent approver approving the change, containment executing, and the audit chain verifying as valid](assets/readme/scenario-run.png)
 
-The visual above is a synthetic case-explorer snapshot. It shows the central design choice: a case is not closed because a command returned successfully. It is closed when the required state transition happened, the authorization boundary allowed it, and fresh evidence supports the result.
+That is one offline run of the `suspicious-endpoint` scenario against a fresh SQLite database, with no Compose stack running. The commands shown reproduce it exactly, and the record count reflects that starting state. The trace is the central design choice. Containment is denied while no valid approval exists, the requester is denied when trying to approve their own change, a second identity approves it, and only then does the action execute. Every one of those decisions is a hash-chained audit record, so a case is not closed because a command returned successfully. It is closed when the required state transition happened, the authorization boundary allowed it, and fresh evidence supports the result.
 
 ~~~mermaid
 flowchart LR
