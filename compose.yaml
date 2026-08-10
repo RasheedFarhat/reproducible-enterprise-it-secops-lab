@@ -1,4 +1,4 @@
-name: meridian-it-secops-lab
+name: it-secops-lab
 
 services:
   postgres:

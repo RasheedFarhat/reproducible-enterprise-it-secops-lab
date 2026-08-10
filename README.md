@@ -1,4 +1,4 @@
-# Reproducible Enterprise IT/SecOps Lab
+# IT SecOps Lab
 
 An independent, reproducible lab for a fictional regulated fintech/SaaS company.
 It demonstrates the operational chain between IT support, identity, endpoint state,

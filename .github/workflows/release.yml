@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE_NAME: ghcr.io/rasheedfarhat/reproducible-enterprise-it-secops-lab
+  IMAGE_NAME: ghcr.io/rasheedfarhat/it-secops-lab
 
 jobs:
   publish:

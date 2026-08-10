@@ -21,7 +21,7 @@ def service(url: str | None = None) -> LabService:
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="labctl", description="Reproducible Enterprise IT/SecOps Lab")
+    root = argparse.ArgumentParser(prog="labctl", description="IT SecOps Lab")
     root.add_argument("--database", default=os.getenv("LAB_DATABASE_URL"), help="database URL; defaults to SQLite .lab/lab.sqlite3")
     sub = root.add_subparsers(dest="command", required=True)
     sub.add_parser("seed")

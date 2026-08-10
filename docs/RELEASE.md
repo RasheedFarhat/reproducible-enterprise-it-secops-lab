@@ -32,8 +32,8 @@ the lab's own policy checks.
 For a published image, record its immutable digest and verify the attestation with:
 
 ```bash
-gh attestation verify oci://ghcr.io/rasheedfarhat/reproducible-enterprise-it-secops-lab \
-  -R RasheedFarhat/reproducible-enterprise-it-secops-lab
+gh attestation verify oci://ghcr.io/rasheedfarhat/it-secops-lab \
+  -R RasheedFarhat/it-secops-lab
 ```
 
 GitHub also supports downloading the attestation bundle and trusted roots for offline
