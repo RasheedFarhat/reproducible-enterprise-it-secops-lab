@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reproducible-enterprise-it-secops-lab"
+version = "0.1.0"
+description = "A reproducible, approval-gated IT/SecOps operations lab"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Rasheed Farhat"}]
+dependencies = ["PyJWT[crypto]>=2.9,<3"]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+dev = ["pytest>=8,<9", "ruff>=0.8,<1", "mypy>=1.13,<2", "pip-audit>=2.7,<3"]
+
+[project.scripts]
+labctl = "lab.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lab*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

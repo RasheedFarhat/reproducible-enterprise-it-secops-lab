@@ -1,0 +1,11 @@
+{
+  "title": "Suspicious process in a managed endpoint",
+  "id": "11111111-1111-4111-8111-111111111111",
+  "status": "test",
+  "level": "high",
+  "logsource": {"product": "linux", "category": "process_creation"},
+  "detection": {
+    "selection": {"process.name": ["curl", "wget"], "process.command_line|contains": "169.254.169.254"},
+    "condition": "selection"
+  }
+}

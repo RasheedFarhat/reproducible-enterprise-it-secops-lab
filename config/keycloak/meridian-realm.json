@@ -1,0 +1,58 @@
+{
+  "realm": "meridian",
+  "enabled": true,
+  "displayName": "Meridian Harbor Assurance Lab",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {"name": "employee", "description": "Standard employee"},
+      {"name": "manager", "description": "People manager"},
+      {"name": "helpdesk", "description": "IT support operator"},
+      {"name": "soc_analyst", "description": "Security operations analyst"},
+      {"name": "approver", "description": "Independent change approver"},
+      {"name": "auditor", "description": "Read-only evidence reviewer"},
+      {"name": "lab_admin", "description": "Lab administrator"}
+    ]
+  },
+  "users": [
+    {
+      "username": "alice.manager",
+      "enabled": true,
+      "email": "alice.manager@meridian.test",
+      "firstName": "Alice",
+      "lastName": "Manager",
+      "credentials": [{"type": "password", "value": "alice-local", "temporary": false}],
+      "realmRoles": ["manager"]
+    },
+    {
+      "username": "bob.helpdesk",
+      "enabled": true,
+      "email": "bob.helpdesk@meridian.test",
+      "firstName": "Bob",
+      "lastName": "Helpdesk",
+      "credentials": [{"type": "password", "value": "bob-local", "temporary": false}],
+      "realmRoles": ["helpdesk"]
+    },
+    {
+      "username": "carol.analyst",
+      "enabled": true,
+      "email": "carol.analyst@meridian.test",
+      "firstName": "Carol",
+      "lastName": "Analyst",
+      "credentials": [{"type": "password", "value": "carol-local", "temporary": false}],
+      "realmRoles": ["soc_analyst"]
+    },
+    {
+      "username": "diana.approver",
+      "enabled": true,
+      "email": "diana.approver@meridian.test",
+      "firstName": "Diana",
+      "lastName": "Approver",
+      "credentials": [{"type": "password", "value": "diana-local", "temporary": false}],
+      "realmRoles": ["approver"]
+    }
+  ]
+}
+

@@ -1,0 +1,15 @@
+.lab/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+artifacts/
+reports/generated/
+.env
+*.log
+docker-compose.override.yml
+
+# Wazuh generates these locally at profile startup; never publish private keys.
+config/wazuh/certs/*
+!config/wazuh/certs/.gitkeep
